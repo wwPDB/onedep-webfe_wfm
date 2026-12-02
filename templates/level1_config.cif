@@ -705,29 +705,65 @@ var search_label_map = { 'entry_by_ids'       : [ 'table_1',  '<b>Dep/PDB/BMRB/E
                          'dep_by_author'      : [ 'table_3',  '<b>Author:</b> &nbsp; ',                   'Find On-going Deposition by Author'        ]
 };
 
-function statusSorter(status_a, status_b) {
+function compareIds(rowA, rowB) {
+       var a = (rowA && rowA['dep_set_id']) ? String(rowA['dep_set_id']) : '';
+       var b = (rowB && rowB['dep_set_id']) ? String(rowB['dep_set_id']) : '';
+       if (a < b) return -1;
+       if (a > b) return 1;
+       // Fall back to displayed IDs column when dep_set_id is unavailable
+       var idA = (rowA && rowA['pdb_ids']) ? String(rowA['pdb_ids']) : '';
+       var idB = (rowB && rowB['pdb_ids']) ? String(rowB['pdb_ids']) : '';
+       if (idA < idB) return -1;
+       if (idA > idB) return 1;
+       return 0;
+}
+
+function statusSorter(status_a, status_b, rowA, rowB) {
        var a = status_map[status_a];
        var b = status_map[status_b];
        if (a < b) return -1;
        if (a > b) return 1;
-       return 0;
+       return compareIds(rowA, rowB);
 }
 
-function replStageSorter(stage_a, stage_b) {
+function replStageSorter(stage_a, stage_b, rowA, rowB) {
        var order = { 'New': 0, 'Rework': 1 };
        var a = (stage_a in order) ? order[stage_a] : 2;
        var b = (stage_b in order) ? order[stage_b] : 2;
        if (a < b) return -1;
        if (a > b) return 1;
-       return 0;
+       return compareIds(rowA, rowB);
 }
 
-function defaultSorter(a, b) {
+function defaultSorter(a, b, rowA, rowB) {
        var int_a = parseInt(a);
        var int_b = parseInt(b);
        if (int_a < int_b) return -1;
        if (int_a > int_b) return 1;
-       return 0;
+       return compareIds(rowA, rowB);
+}
+
+function textWithIdSorter(a, b, rowA, rowB) {
+       var sa = (a === undefined || a === null) ? '' : String(a);
+       var sb = (b === undefined || b === null) ? '' : String(b);
+       if (sa < sb) return -1;
+       if (sa > sb) return 1;
+       return compareIds(rowA, rowB);
+}
+
+function normalizeDateTimeValue(v) {
+       if (v === undefined || v === null || v === '') return '';
+       // Strip HTML (e.g. Dep/Rel "date /<br /> date") and normalize whitespace
+       var s = String(v).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+       return s;
+}
+
+function dateTimeWithIdSorter(a, b, rowA, rowB) {
+       var da = normalizeDateTimeValue(a);
+       var db = normalizeDateTimeValue(b);
+       if (da < db) return -1;
+       if (da > db) return 1;
+       return compareIds(rowA, rowB);
 }
 
 function rowStyle(row, index) {
@@ -1130,44 +1166,44 @@ _table_column_definition.data-visible
 _table_column_definition.data-sorter
 _table_column_definition.data-sort-name
 _table_column_definition.data-cell-style
-column_definition_1     Process                workflow           true    ?        ?               default_order   ?
+column_definition_1     Process                workflow           true    ?        defaultSorter   default_order   ?
 column_definition_2     "Dep ID"               entry_id           true    ?        ?               dep_set_id      ?
 column_definition_3     DepUI                  depui              ?       false    ?               ?               ?
-column_definition_4     "Method"               method             true    ?        ?               ?               ?
+column_definition_4     "Method"               method             true    ?        textWithIdSorter ?               ?
 column_definition_5     "IDs"                  pdb_ids            true    ?        ?               ?               ?
 column_definition_6     Status                 coor_status        true    ?        statusSorter    ?               ?
 column_definition_7     "Auth Exp"             exp_status         true    false    statusSorter    ?               ?
 column_definition_8     "Auth Coord"           author_status      true    ?        statusSorter    ?               ?
-column_definition_9     "Dep / Rel"              dep_date           true    ?        ?               ?               ?
-column_definition_10    Ann                    initials           true    ?        ?               ?               ?
+column_definition_9     "Dep / Rel"              dep_date           true    ?        dateTimeWithIdSorter ?               ?
+column_definition_10    Ann                    initials           true    ?        textWithIdSorter ?               ?
 column_definition_11    Remove                 remove_list        ?       ?        ?               ?               ?
 column_definition_12    Add                    add_list           ?       ?        ?               ?               ?
 column_definition_13    Comm                   commun             ?       ?        ?               ?               ?
-column_definition_14    Title                  title              true    ?        ?               ?               ?
-column_definition_15    Author                 author_list        true    ?        ?               ?               ?
+column_definition_14    Title                  title              true    ?        textWithIdSorter ?               ?
+column_definition_15    Author                 author_list        true    ?        textWithIdSorter ?               ?
 column_definition_16    Auxiliary_1            auxiliary          ?       false    ?               ?               ?
 column_definition_101   Auxiliary_2            default_order      true    false    defaultSorter   ?               ?
 column_definition_102   Auxiliary_3            dep_set_id         ?       false    ?               ?               ?
 column_definition_106   Assigned               anno_selection     true    false    ?               ?               ?
-column_definition_17    "Issues"               major_issue        true    ?        ?               ?               cellStyle
-column_definition_18    "Val Sent"             validation_date    true    ?        ?               ?               ?
-column_definition_19    "Msg Recv"             received_date      true    ?        ?               ?               ?
-column_definition_20    "Msg Sent"             sent_date          true    ?        ?               ?               ?
-column_definition_21    "Rem Sent"             reminder_date      true    ?        ?               ?               ?
-column_definition_22    Process                dep_workflow       true    ?        ?               default_order   ?
+column_definition_17    "Issues"               major_issue        true    ?        textWithIdSorter ?               cellStyle
+column_definition_18    "Val Sent"             validation_date    true    ?        dateTimeWithIdSorter ?               ?
+column_definition_19    "Msg Recv"             received_date      true    ?        dateTimeWithIdSorter ?               ?
+column_definition_20    "Msg Sent"             sent_date          true    ?        dateTimeWithIdSorter ?               ?
+column_definition_21    "Rem Sent"             reminder_date      true    ?        dateTimeWithIdSorter ?               ?
+column_definition_22    Process                dep_workflow       true    ?        defaultSorter   default_order   ?
 column_definition_23    "Dep ID"               dep_entry_id       true    ?        ?               dep_set_id      ?
-column_definition_24    "Exp method"           dep_method         true    ?        ?               ?               ?
-column_definition_25    Title                  dep_title          true    ?        ?               ?               ?
-column_definition_26    Author                 dep_author_list    true    ?        ?               ?               ?
-column_definition_27    "Dep / Rel"              dep_dep_date       true    ?        ?               ?               ?
+column_definition_24    "Exp method"           dep_method         true    ?        textWithIdSorter ?               ?
+column_definition_25    Title                  dep_title          true    ?        textWithIdSorter ?               ?
+column_definition_26    Author                 dep_author_list    true    ?        textWithIdSorter ?               ?
+column_definition_27    "Dep / Rel"              dep_dep_date       true    ?        dateTimeWithIdSorter ?               ?
 column_definition_28    DepUI                  dep_depui          ?       ?        ?               ?               ?
 column_definition_29    Comm                   dep_commun         ?       ?        ?               ?               ?
 column_definition_30    Email                  user_email         true    ?        ?               ?               ?
 column_definition_31    "Last Name"            user_name          true    ?        ?               ?               ?
-column_definition_32    "Dep / Rel"               user_dep_date      true    ?        ?               ?               ?
+column_definition_32    "Dep / Rel"               user_dep_date      true    ?        dateTimeWithIdSorter ?               ?
 column_definition_33    "Dep ID"               user_dep_id        true    ?        ?               ?               ?
 column_definition_34    "IDs"                  user_pdb_id        true    ?        ?               ?               ?
-column_definition_35    Role                   user_role          true    ?        ?               ?               ?
+column_definition_35    Role                   user_role          true    ?        textWithIdSorter ?               ?
 column_definition_36    " &nbsp; "             select             ?       ?        ?               ?               ?
 column_definition_37    Annotator              assign_annotator   ?       ?        ?               ?               ?
 column_definition_38    "Dep ID"               assign_entry_id    true    ?        ?               ?               ?
