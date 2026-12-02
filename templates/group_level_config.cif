@@ -240,6 +240,19 @@ group_worktask_tmplt        string    no    ?
       </div>
    </div>
 </div>
+<div id="assembly-selection-dialog" class="status-inline displaynone">
+   <legend><input type="button" value="Run Assembly Assignment" onClick="run_selected_task(this.value, 'assembly');" />
+   <a href="/wfm/templates/help.html#Assembly" target = "group_help"><span class="glyphicon glyphicon-info-sign pull-right" style="font-size:21px;"></span></a></legend>
+   <div class="row">
+      <div class="col-sm-12">
+         <label class="control-label"> The entry needs to be fully processed before running assembly assignments. Please select "As is" or "Monomer" option: </label>
+      </div> 
+   </div>
+   <div class="row">
+      <div class="col-sm-6"> <input type="radio", name="checked_list" value="as_is" /> &nbsp; &nbsp; As is </div>
+      <div class="col-sm-6"> <input type="radio", name="checked_list" value="monomer" /> &nbsp; &nbsp; Monomer </div>
+   </div>
+</div>
 <div id="merge-recover-dialog" class="status-inline displaynone">
    <legend><input type="button" value="Merge Initial Deposition Date/Revision History" onClick="run_selected_task(this.value, 'recover');" />
    <a href="/wfm/templates/help.html#Initial" target = "group_help"><span class="glyphicon glyphicon-info-sign pull-right" style="font-size:21px;"></span></a></legend>
@@ -258,6 +271,7 @@ group_worktask_tmplt        string    no    ?
 <td style="text-align:center;border-style:none;padding:8px;margin:10px;"><input type="button" value="Merge Other Values" onClick="show_selected_panel('merge-other-dialog', 'other');" /></td>
 <td style="text-align:center;border-style:none;padding:8px;margin:10px;"><input type="button" value="Run Ligand Assignment" onClick="run_selected_task(this.value, 'ligand');" /></td>
 <td style="text-align:center;border-style:none;padding:8px;margin:10px;"><input type="button" value="Run Standard Annotation" onClick="run_selected_task(this.value, 'annotation');" /></td>
+<td style="text-align:center;border-style:none;padding:8px;margin:10px;"><input type="button" value="Run Assembly Assignment" onClick="show_selected_panel('assembly-selection-dialog', 'assembly');" /></td>
 <td style="text-align:center;border-style:none;padding:8px;margin:10px;"><input type="button" value="Run Validation" onClick="run_selected_task(this.value, 'validation');" /></td>
 </tr>
 <tr>
@@ -266,7 +280,7 @@ group_worktask_tmplt        string    no    ?
 <td style="text-align:center;border-style:none;padding:8px;margin:10px;"><input type="button" value="Generate PDB Files" onClick="run_selected_task(this.value, 'pdbfile');" /></td>
 <td style="text-align:center;border-style:none;padding:8px;margin:10px;"><input type="button" value="Load Database" onClick="run_selected_task(this.value, 'database');" /></td>
 <td style="text-align:center;border-style:none;padding:8px;margin:10px;"><input type="button" value="Copy Processed Files to Deposition" onClick="run_selected_task(this.value, 'copy_to_deposition');" /></td>
-<td style="text-align:center;border-style:none;padding:8px;margin:10px;"><input type="button" value="Merge Initial Deposition Date/Revision History"
+<td style="text-align:center;border-style:none;padding:8px;margin:10px;" colspan="2"><input type="button" value="Merge Initial Deposition Date/Revision History"
  onClick="show_selected_panel('merge-recover-dialog', 'recover');" /></td>
 </tr>
 </table>
